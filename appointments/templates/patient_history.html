@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Medical History: <strong>{{ patient.user.get_full_name }}</strong></h2>
+        <a href="{% url 'appointments:doctor_dashboard' %}" class="btn btn-outline-primary">Back to Worklist</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            {% for record in history %}
+            <div class="card mb-3 border-0 shadow-sm {% if record.status == 'Confirmed' %}border-start border-success border-4{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="fw-bold">Visited: Dr. {{ record.doctor.name }}</h6>
+                        <span class="text-muted small">{{ record.date }}</span>
+                    </div>
+                    <p class="mb-1 text-secondary"><strong>Symptoms:</strong> {{ record.symptoms }}</p>
+                    <span class="badge {% if record.status == 'Confirmed' %}bg-success{% else %}bg-secondary{% endif %}">
+                        {{ record.status }}
+                    </span>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center text-muted">No prior records found for this patient.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold">Welcome, {{ user.first_name }}!</h2>
+            <p class="text-muted">Here is your medical overview for today.</p>
+        </div>
+        <div class="col text-end">
+            <a href="{% url 'appointments:logout' %}" class="btn btn-outline-danger">Logout</a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 text-center" style="border-left: 5px solid #3498db;">
+                <h6 class="text-uppercase text-muted small fw-bold">Upcoming Appointments</h6>
+                <h2 class="fw-bold">{{ appointments.count }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 text-center" style="border-left: 5px solid #2ecc71;">
+                <h6 class="text-uppercase text-muted small fw-bold">Completed Visits</h6>
+                <h2 class="fw-bold">12</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 text-center" style="border-left: 5px solid #e74c3c;">
+                <h6 class="text-uppercase text-muted small fw-bold">Health Score</h6>
+                <h2 class="fw-bold text-success">98%</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">Appointment Schedule</h5>
+            {% if not user.is_staff %}
+            <a href="{% url 'appointments:book_appointment' %}" class="btn btn-primary btn-sm">+ Book New</a>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            {% if user.is_staff %}
+                                <th>Patient Name</th> {% else %}
+                                <th>Doctor Name</th> {% endif %}
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th> 
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr>
+                            <td>{{ appt.date }}</td>
+                            <td>
+                                {% if user.is_staff %}
+                                    {{ appt.patient.user.get_full_name }}
+                                {% else %}
+                                    Dr. {{ appt.doctor.name }}
+                                {% endif %}
+                            </td>
+                            <td>{{ appt.timeslot }}</td>
+                            <td>
+                                <span class="badge {% if appt.status == 'Confirmed' %}bg-success{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+                                    {{ appt.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'appointments:update_appt' appt.id %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="{% url 'appointments:delete_appt' appt.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this appointment?')" title="Cancel">
+                                        <i class="fas fa-trash"></i> Cancel
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                No appointments found. <a href="{% url 'appointments:book_appointment' %}">Book your first one now!</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card border-0 shadow-sm mt-5">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold text-secondary"><i class="fas fa-history me-2"></i>Past Medical History</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Doctor</th>
+                        <th>Diagnosis / Summary</th>
+                        <th>Prescription</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for history in appointments %}
+                        {% if history.status == 'Confirmed' %}
+                        <tr>
+                            <td>{{ history.date }}</td>
+                            <td>Dr. {{ history.doctor.name }}</td>
+                            <td><span class="text-muted italic">{{ history.symptoms|truncatechars:30 }}</span></td>
+                            <td>
+                                <a href="#" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-file-download"></i> View PDF
+                                </a>
+                            </td>
+                            <td><span class="badge bg-secondary">Completed</span></td>
+                        </tr>
+                        {% endif %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-3 text-muted">No past records available yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="col-md-3">
+    <div class="list-group shadow-sm border-0">
+        <a href="#schedule" class="list-group-item list-group-item-action active">Current Schedule</a>
+        <a href="#history" class="list-group-item list-group-item-action">Medical History</a>
+        <a href="{% url 'appointments:book_appointment' %}" class="list-group-item list-group-item-action text-primary fw-bold">Book New Slot</a>
+    </div>
+</div>
+{% endblock %}

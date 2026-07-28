@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .hero-section {
+        background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                    url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1350&q=80');
+        background-size: cover;
+        background-position: center;
+        height: 90vh;
+        display: flex;
+        align-items: center;
+        color: white;
+    }
+    .glass-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        padding: 30px;
+    }
+    /* Smooth scroll for the services button */
+    html { scroll-behavior: smooth; }
+</style>
+
+<div class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <h1 class="display-3 fw-bold mb-4">Your Health, <br><span class="text-info">Our Priority.</span></h1>
+                <p class="lead mb-5">Book appointments with top-rated doctors in seconds. Experience seamless healthcare management at your fingertips.</p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'appointments:book_appointment' %}" class="btn btn-info btn-lg text-white fw-bold shadow">Book Now</a>
+                    <a href="#services" class="btn btn-outline-light btn-lg px-4">Our Services</a>
+                </div>
+            </div>
+            
+            <div class="col-md-5 offset-md-1">
+                <div class="glass-card shadow-lg">
+                    <h3 class="fw-bold"><i class="fas fa-search-plus me-2 text-info"></i>Find a Specialist</h3>
+                    <form class="mt-4" method="GET" action="{% url 'appointments:home' %}">
+                        <div class="mb-3">
+                            <input type="text" name="search" class="form-control border-0 bg-white" placeholder="Doctor Name..." value="{{ search_query|default:'' }}">
+                        </div>
+                        <div class="mb-3">
+                            <select class="form-select border-0 bg-white" name="dept">
+                                <option value="" {% if not dept_filter %}selected{% endif %}>All Departments</option>
+                                <option value="Cardiology" {% if dept_filter == 'Cardiology' %}selected{% endif %}>Cardiology</option>
+                                <option value="Neurology" {% if dept_filter == 'Neurology' %}selected{% endif %}>Neurology</option>
+                                <option value="Pediatrics" {% if dept_filter == 'Pediatrics' %}selected{% endif %}>Pediatrics</option>
+                                <option value="Dermatology" {% if dept_filter == 'Dermatology' %}selected{% endif %}>Dermatology</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-info w-100 fw-bold py-2 text-white">Search Specialists</button>
+                        
+                        {% if search_query or dept_filter %}
+                            <div class="text-center mt-2">
+                                <a href="{% url 'appointments:home' %}" class="text-white small text-decoration-none"><i class="fas fa-times me-1"></i>Clear Filters</a>
+                            </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="services" class="container py-5">
+    <div class="text-center mb-5 mt-5">
+        <h2 class="fw-bold text-dark">Our Medical Services</h2>
+        <div class="mx-auto bg-info mb-3" style="height: 3px; width: 60px;"></div>
+        <p class="text-muted">High-quality care across various specializations.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4 text-center">
+            <div class="p-4 border-0 rounded shadow-sm bg-white h-100 transition-up">
+                <i class="fas fa-heartbeat fa-3x text-info mb-3"></i>
+                <h5 class="fw-bold">Cardiology</h5>
+                <p class="small text-muted">Comprehensive heart care from leading specialists using advanced diagnostics.</p>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <div class="p-4 border-0 rounded shadow-sm bg-white h-100 transition-up">
+                <i class="fas fa-brain fa-3x text-info mb-3"></i>
+                <h5 class="fw-bold">Neurology</h5>
+                <p class="small text-muted">Advanced treatment for neurological conditions and brain health expertise.</p>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <div class="p-4 border-0 rounded shadow-sm bg-white h-100 transition-up">
+                <i class="fas fa-child fa-3x text-info mb-3"></i>
+                <h5 class="fw-bold">Pediatrics</h5>
+                <p class="small text-muted">Dedicated medical care for infants, children, and adolescents in a friendly environment.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5 mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-dark">Meet Our Specialists</h2>
+        <div class="mx-auto bg-info mb-3" style="height: 3px; width: 60px;"></div>
+        <p class="text-muted">The best minds in healthcare, ready to help you.</p>
+    </div>
+    <div class="row">
+        {% for doc in doctors %}
+        <div class="col-md-3 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="bg-light text-center py-4 rounded-top">
+                    <i class="fas fa-user-md fa-4x text-info opacity-50"></i>
+                </div>
+                <div class="card-body text-center">
+                    <h5 class="fw-bold mb-1">{{ doc.name }}</h5>
+                    <p class="text-info small mb-3 fw-semibold">{{ doc.specialization }}</p>
+                    
+                    <a href="{% url 'appointments:book_appointment' %}?doctor={{ doc.id }}" class="btn btn-sm btn-info px-4 rounded-pill fw-bold text-white shadow-sm">
+                        Book Slot
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center w-100 py-5">
+            <i class="fas fa-user-slash fa-3x text-muted mb-3 opacity-25"></i>
+            <p class="text-muted lead">
+                No doctors found matching <strong>"{{ search_query|default:'' }}"</strong> 
+                in {{ dept_filter|default:"all departments" }}.
+            </p>
+            <a href="{% url 'appointments:home' %}" class="btn btn-outline-info rounded-pill px-4">View All Doctors</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<style>
+    .transition-up { transition: transform 0.3s; }
+    .transition-up:hover { transform: translateY(-10px); }
+</style>
+{% endblock %}

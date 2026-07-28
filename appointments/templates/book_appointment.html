@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-header bg-info text-white text-center py-4 rounded-top-4">
+                    <h2 class="fw-bold mb-0"><i class="fas fa-calendar-plus me-2"></i>Book Appointment</h2>
+                    <p class="small mb-0 opacity-75">Fill in the details to secure your time slot</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" action="{% url 'appointments:book_appointment' %}">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">Select Specialist</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-user-md text-info"></i></span>
+                                <select name="doctor" class="form-select bg-light border-start-0" required>
+                                    <option value="" disabled {% if not selected_doctor_id %}selected{% endif %}>Choose a doctor...</option>
+                                    {% for d in doctors %}
+                                        <option value="{{ d.id }}" 
+                                            {% if selected_doctor_id == d.id|stringformat:"s" %}selected{% endif %}>
+                                             {{ d.name }} ({{ d.specialization }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-dark">Appointment Date</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-calendar-alt text-info"></i></span>
+                                    <input type="date" name="date" class="form-control bg-light border-start-0" required min="{{ today|date:'Y-m-d' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-dark">Preferred Timeslot</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-clock text-info"></i></span>
+                                    <select name="time" class="form-select bg-light border-start-0" required>
+                                        <option value="" selected disabled>Select Time</option>
+                                        <option value="10:00 AM">10:00 AM</option>
+                                        <option value="11:00 AM">11:00 AM</option>
+                                        <option value="12:00 PM">12:00 PM</option>
+                                        <option value="02:00 PM">02:00 PM</option>
+                                        <option value="04:00 PM">04:00 PM</option>
+                                        <option value="06:00 PM">06:00 PM</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">Symptoms / Reason for Visit</label>
+                            <textarea name="symptoms" class="form-control bg-light" rows="3" placeholder="Briefly describe your concern..." required></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-info btn-lg text-white fw-bold shadow-sm rounded-pill">
+                                <i class="fas fa-check-circle me-2"></i>Confirm Booking
+                            </button>
+                            <a href="{% url 'appointments:dashboard' %}" class="btn btn-link text-muted text-decoration-none small">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Prevent picking past dates */
+    input[type="date"]::-webkit-inner-spin-button,
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #0dcaf0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 202, 240, 0.1);
+    }
+</style>
+{% endblock %}

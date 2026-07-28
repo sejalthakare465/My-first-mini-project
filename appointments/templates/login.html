@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="vh-100 d-flex align-items-center" style="background: linear-gradient(rgba(44, 62, 80, 0.8), rgba(44, 62, 80, 0.8)), url('https://images.unsplash.com/photo-1504813184591-01592fd03cfd?auto=format&fit=crop&w=1350&q=80'); background-size: cover;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card shadow-lg border-0" style="border-radius: 20px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-user-circle fa-4x text-primary mb-3"></i>
+                            <h2 class="fw-bold">Welcome Back</h2>
+                            <p class="text-muted">Please enter your details to login</p>
+                        </div>
+                        
+                        <form method="POST">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Username</label>
+                                <input type="text" name="username" class="form-control form-control-lg" placeholder="Enter username" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Password</label>
+                                <input type="password" name="password" class="form-control form-control-lg" placeholder="••••••••" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm">Login to Account</button>
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <p class="mb-0">New here? <a href="{% url 'appointments:register_patient' %}" class="text-primary fw-bold">Create Account</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

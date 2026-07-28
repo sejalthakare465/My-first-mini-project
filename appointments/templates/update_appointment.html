@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Edit Appointment</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Change Specialist</label>
+                            <select name="doctor" class="form-select" required>
+                                {% for doc in doctors %}
+                                    <option value="{{ doc.id }}" {% if doc.id == appt.doctor.id %}selected{% endif %}>
+                                        Dr. {{ doc.name }} ({{ doc.specialization }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Appointment Date</label>
+                            <input type="date" name="date" class="form-control" 
+                                   value="{{ appt.date|date:'Y-m-d' }}" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Preferred Timeslot</label>
+                            <input type="time" name="time" class="form-control" 
+                                   value="{{ appt.timeslot|time:'H:i' }}" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Update Symptoms/Notes</label>
+                            <textarea name="symptoms" class="form-control" rows="3">{{ appt.symptoms }}</textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">Save Changes</button>
+                            <a href="{% url 'appointments:dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
